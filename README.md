@@ -31,7 +31,7 @@ gen-merge  ─(injected)─┘  (the tier-2 fixed-input kernel — a VALUE into 
 
 gen-class is a Class-B lib (deps injected per the gen convention): `prelude` is the sole required
 dep (gen-prelude, the pure utility base); `merge` is [gen-merge](https://github.com/sini/gen-merge)'s
-`lib`, injected by the consumer (the hub `mkGenLibs.class` passes it) only to enable tier 2. It borrows
+`lib`, injected by the consumer (the hub's `gen.lib.roster.class` passes it) only to enable tier 2. It borrows
 [gen-resolve](https://github.com/sini/gen-resolve)'s `classKey` semantics as a **discipline** (the
 `keyOf` contract below), not as a dependency.
 

@@ -47,7 +47,7 @@ Two real wirings, both eventually `import ./lib`:
   or `--override-input gen-merge` reaches gen-class's instance and the flake path resolves no
   gen-merge from this root's lock. This output is the **tier-2** surface (`applyCoreFixed` live). A
   tier-1-only consumer imports the root explicitly: `import gen-class-src { merge = null; }`.
-- **hub `mkGenLibs.class`** — `import "${genInputs.gen-class}/lib" { prelude = …; merge = genInputs.gen-merge.lib; }` (`gen/lib/mkGenLibs.nix:38-41`), also the **tier-2** surface. gen-class is the one Class B member the hub re-imports rather than re-exporting.
+- **hub `gen.lib.roster.class`** — `import "${genInputs.gen-class}/lib" { prelude = …; merge = genInputs.gen-merge.lib; }` (`gen/lib/mkGenLibs.nix:38-41`), also the **tier-2** surface. gen-class is the one Class B member the hub re-imports rather than re-exporting.
 
 The export **names are identical under both wirings** (drift check below): `applyCoreFixed` is unconditionally exported and throws only when called with `merge = null`. The flake `.lib` output above literally calls this root `default.nix` (`import ./. { … }`) rather than merely mirroring it, since the migration to the arm-B shim (`den-hoag-4dfsv`).
 
