@@ -78,6 +78,24 @@ let
   };
 in
 {
+  # An unknown root argument is refused by name before `forced` resolves anything, so the throwing
+  # `src` is never reached.
+  flake.testsError.root-entry.test-an-unknown-root-argument-is-refused-by-name-before-any-dependency = {
+    expr = builtins.deepSeq (import ../default.nix {
+      inherit prelude;
+      src = _: throw "tests-error rootPlanted: a dependency was resolved before the check";
+      bogus = 1;
+    }) true;
+    expectedError.msg =
+      "^"
+      + prelude.escapeRegex (
+        prelude.refusals.unknownOption "gen-class" (builtins.attrNames (
+          builtins.functionArgs (import ../default.nix)
+        )) "bogus"
+      )
+      + "$";
+  };
+
   flake.testsError.refusals = {
     test-mkClasses-refuses-non-string-key = {
       expr = forced (mkClasses (_: _: 1) { web = { }; });
