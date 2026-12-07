@@ -5,8 +5,8 @@
 # ITSELF rather than falling back; the default is resolved from `./flake.lock`, read as local
 # data. There is NO `...`: an argument this root does not declare is a loud error, not a silent drop.
 #
-# THE PIN SOURCE IS THE ROOT `flake.lock`, NOT `ci/flake.lock` (owner-ruled Arm A, 2026-09-16:
-# `den-hoag-4dfsv` §4.2). gen-prelude and gen-merge are both declared root flake inputs, so both are
+# THE PIN SOURCE IS THE ROOT `flake.lock`, NOT `ci/flake.lock` (owner-ruled Arm A, 2026-09-16).
+# gen-prelude and gen-merge are both declared root flake inputs, so both are
 # root inputs of the root lock and both paths below are one segment long — the ci lock is the test
 # graph's own pin source and is no longer read by this file.
 #

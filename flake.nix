@@ -2,9 +2,9 @@
   description = "gen-class — pure-Nix class-share mechanism (partition / contract / apply / gate) for the pure-gen module system";
 
   # Class layering: gen-prelude → gen-class (Class B, deps injected per gen convention §8). `merge`
-  # is an ORDINARY root formal (owner-ruled arm A, 2026-09-15: `den-hoag-4dfsv`), resolved the same
+  # is an ORDINARY root formal (owner-ruled arm A, 2026-09-15), resolved the same
   # three-channel way as `prelude`, and this root declares BOTH flake inputs (owner-ruled arm A,
-  # 2026-09-16: `den-hoag-4dfsv` §4.2 — the pin source is the root `flake.lock`, not `ci/flake.lock`).
+  # 2026-09-16 — the pin source is the root `flake.lock`, not `ci/flake.lock`).
   # The flake output applies `./.` with BOTH declared inputs, exactly as it applies `prelude`: the
   # flake path takes each dependency from the flake's own input graph, so a consumer's `follows` or
   # `--override-input gen-merge` reaches this instance, and no second gen-merge is resolved from this
