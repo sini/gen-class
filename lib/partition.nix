@@ -43,7 +43,7 @@ let
   # classes key-sorted, members sorted. `keyOf name node` MUST return a string (groupBy's contract —
   # classKey semantics). Checked HERE, before groupBy sees it: groupBy's own type error on a
   # non-string key escapes `tryEval`, where mkClass's refusal of the same caller mistake is a throw.
-  # POSITIONAL (den-hoag-7gp66 P2, rule 4): `keyOf` is configuration and comes first, the `nodes` it
+  # POSITIONAL: `keyOf` is configuration and comes first, the `nodes` it
   # partitions are the subject, last. Positional arity is structural, so no field check remains.
   mkClasses =
     keyOf: nodes:

@@ -1,5 +1,5 @@
 # THE invariantUnder DOOR CHECK FIRES AT APPLICATION, NOT ONLY BEHIND A LATER FIELD READ
-# (den-hoag-7gp66 P1 lazy-doors fix).
+# (the lazy-doors fix).
 #
 # `invariantUnder` is a RECORD door (R5): all three fields required, no `checkOptions` closing. Its
 # return was a bare attrset literal — `{ invariant = divergingKeys == [ ]; inherit divergingKeys; }`
@@ -10,7 +10,7 @@
 # validity before touching any output. This file pins that with a narrower predicate than a field
 # read could ever exercise: `seq` alone, to WHNF of the door's own return, reading NO field at all.
 #
-# MEASURED (den-hoag-7gp66 P1 strictness sweep, gen-memo eed0685's defect class): both the
+# MEASURED (strictness sweep, gen-memo eed0685's defect class): both the
 # missing-required and non-attrset arms answered rather than refused at application. Fixed by
 # threading `builtins.seq checked` through the return — the same idiom `applyCoreFixed` (this
 # library, same file) and gen-settings' door fix (0474486) already use.

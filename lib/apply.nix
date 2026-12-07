@@ -104,7 +104,7 @@ let
   # mkCore { class; projection; projections; } -> Core. projections = memberName -> attrs (the already-
   # extracted projection subtree per member; must cover class.members). The presence-guarded byte-
   # identical intersection, sorted; values = the archetype's projection restricted to sharedKeys.
-  # ONE KEYED RECORD, OPEN (den-hoag-7gp66 P2, rule 5 and the keyed-record ruling): `projections` is
+  # ONE KEYED RECORD, OPEN (the keyed-record ruling): `projections` is
   # the subject, but `class` and `projection` are two configuration operands with no natural order,
   # so the three stay one record whose fields are named at the call site. The record is a
   # `prelude.door`: a missing field is refused by name and catchably at the application; an extra
@@ -144,7 +144,7 @@ let
   # PROJECTION-ONLY LIMIT (spec §2.3): this returns the projection SUBTREE, not a deployable toplevel —
   # toplevel recovery FROM this spine-skipped path is tier-3/den-hoag (fenced), a DIFFERENT capability
   # from applyCoreExtend (which pays the full per-member re-eval to legitimately yield a toplevel).
-  # POSITIONAL (den-hoag-7gp66 P2, rule 4): the core is configuration, first; the member projection it
+  # POSITIONAL: the core is configuration, first; the member projection it
   # is applied to is the subject, last.
   applyCoreMerge =
     core: memberProjection: core.values // removeAttrs memberProjection core.sharedKeys;
@@ -160,9 +160,9 @@ let
   # `mkForced` record is hand-built in the `_type = "override"` encoding gen-merge also reads, so the
   # core module is engine-neutral. Totality of `extend`: a value Nix cannot apply is refused by name,
   # catchably (gen-prelude `isApplicable`, the fuelled `__functor` walk; carrying `__functor` is not
-  # it, den-hoag-b6nyh); an applicable functor is admitted; its return is opaque; a pattern-formal
+  # it); an applicable functor is admitted; its return is opaque; a pattern-formal
   # `extend` lacking `modules` is Nix's own abort.
-  # POSITIONAL (den-hoag-7gp66 P2, rule 4): the core is configuration, first; the member's `extend`
+  # POSITIONAL: the core is configuration, first; the member's `extend`
   # it is applied through is the subject, last.
   applyCoreExtend =
     core: extend:
@@ -179,7 +179,7 @@ let
   # invariance probe (7b step 4 lifted). divergingKeys = the archetype keys that are NOT byte-identical
   # across all members (same presence+value guard as the oracle, complemented); invariant = none diverge.
   # Guards leaf projections one might naively assume shared (the system.path lesson).
-  # ONE KEYED RECORD, OPEN (den-hoag-7gp66 P2, as `mkCore` above): `class` and `projection` are two
+  # ONE KEYED RECORD, OPEN (as `mkCore` above): `class` and `projection` are two
   # configuration operands with no natural order beside the `projections` subject. The record is a
   # `prelude.door`, whose check is forced at the application itself (P2 premise 5), so a bad record is
   # refused at the door's own WHNF even though this body's return is an attrset literal.
@@ -223,7 +223,7 @@ let
   #     field-union (coreModule carries no `.type` to clobber it) while the marker stays the sole def.
   # A member module that ALSO *defines* (not just declares) the core loc is SAFE — the kernel falls
   # through to the full merge (byte-identical) — but forfeits the spine skip.
-  # OPTIONS FIRST, then `core` and `modules` (den-hoag-7gp66 P2, rules 2 and 4): the one optional
+  # OPTIONS FIRST, then `core` and `modules`: the one optional
   # field leaves for a closed options set, a `prelude.door` refused by name and catchably at
   # `applyCoreFixed opts`'s own WHNF, ahead of the merge==null guard below. The core is configuration;
   # the module list it is evaluated with is the subject, last.

@@ -30,7 +30,7 @@ let
 
   exactly = msg: "^" + prelude.escapeRegex msg + "$";
   # gen-prelude's refusal text, composed with this library's own literal door, field and accepted
-  # set (den-hoag-7jltk): every assertion kept, none of gen-prelude's wording copied.
+  # set: every assertion kept, none of gen-prelude's wording copied.
   inherit (prelude) refusals;
   thrown = msg: {
     type = "ThrownError";
@@ -117,7 +117,7 @@ in
     };
   };
 
-  # ── door-refusals (den-hoag-7gp66 P2) ──
+  # ── door-refusals ──
   # Every gen-class step that takes a RECORD is a `prelude.door`, so a missing required field or an
   # unknown option is refused BY NAME, catchably, at that step's own application. RECORD steps
   # (`mkCoreRecord`, `mkCore`, `invariantUnder`, and the pair records of `gateCore core` and
@@ -127,7 +127,7 @@ in
   # one-record shape is refused by name at its first application: its fields are not options.
   # `mkClasses`, `applyCoreMerge` and `applyCoreExtend` are positional and carry no row here.
   flake.testsError.door-refusals = {
-    # ── applyCoreExtend's `extend` (den-hoag-b6nyh): admitted by what Nix can apply (gen-prelude
+    # ── applyCoreExtend's `extend`: admitted by what Nix can apply (gen-prelude
     # `isApplicable`, the fuelled `__functor` walk), where carrying `__functor` admitted it before and
     # the application then aborted. Refused by name, catchably; an exhausted walk names the bound.
     test-applyCoreExtend-functor-returning-a-non-function-is-refused-by-name = {

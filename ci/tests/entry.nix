@@ -7,7 +7,7 @@
 # dependencies from `./ci/flake.lock` with no argument supplied and no search path consulted.
 #
 # ★ THE COMPARISON TARGET IS `genClassWithMerge`, NOT `genClass` — a consequence of the owner ruling
-# (arm A, `den-hoag-4dfsv`, 2026-09-15) rather than a choice made here: `merge` is now an ORDINARY
+# (2026-09-15) rather than a choice made here: `merge` is now an ORDINARY
 # formal, resolved the same three-channel way as `prelude`, so `import ./. { }` no longer defaults to
 # `merge = null`. It defaults to the ci lock's own `gen-merge`, the same construction
 # `genClassWithMerge` is built from. The two export the SAME NAMES either way (`AGENTS.md`'s drift

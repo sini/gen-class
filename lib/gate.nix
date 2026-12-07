@@ -47,7 +47,7 @@ let
   # structural-equality convention — mkCore's own `toJSON archProj.${k} == toJSON projections.${m}.${k}`).
   # This is what makes the SUPPLIED core participate in the decision: an ALIEN core (wrong projection,
   # wrong values) fails here even when candidateDigest happens to equal realDigest for reasons that
-  # have nothing to do with this core (den-hoag-m1vc — the digest-only gate authorised candidate≡real
+  # have nothing to do with this core (the digest-only gate authorised candidate≡real
   # regardless of the supplied core, weaker than the README's core-applied-candidate reading).
   coreParticipates =
     core: candidate:
@@ -59,7 +59,7 @@ let
   # core-applied CANDIDATE is byte-identical to the REAL member (the digest half). coreCount =
   # length core.sharedKeys — evidence of how many keys the core CLAIMED to share (informational; the
   # gate, not the count, is authority). RECORD ONLY, never throws on the outcome.
-  # `core` FIRST, THEN ONE RECORD (den-hoag-7gp66 P2, rules 4 and 5(b)): the core is the
+  # `core` FIRST, THEN ONE RECORD: the core is the
   # configuration the decision is asked under, so it is positional and first. `candidate` and `real`
   # are two artefacts of one sort, compared, with no natural order between them (R7(b), the owner's
   # `{ actual; expected; }`), so they stay one required record, named at the call site. That record
@@ -108,7 +108,7 @@ let
   # equality) or { band = <float>; } (cross-build relative tolerance). Per-counter verdict records
   # { counter; expected; actual; delta; pass; } over the (identical) counter sets, sorted by name;
   # overall `pass` = all verdicts pass. `delta` is the relative delta (informational in exact mode).
-  # `mode` FIRST, THEN ONE RECORD (den-hoag-7gp66 P2, rules 4 and 5(b)): the mode is configuration and
+  # `mode` FIRST, THEN ONE RECORD: the mode is configuration and
   # positional; `expected` and `actual` are the owner's own R7(b) pair — one sort, no natural order —
   # so they stay one required record, a `prelude.door` bound once here (missing field refused by
   # name, catchably; extra admitted, R5).

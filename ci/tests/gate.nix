@@ -53,7 +53,7 @@ let
     real = corpus.agents.projections."agent-0";
   };
 
-  # ALIEN-CORE TEETH (den-hoag-m1vc): heteroCore (projection "host.opts", 19 h00..h18 keys/values)
+  # ALIEN-CORE TEETH: heteroCore (projection "host.opts", 19 h00..h18 keys/values)
   # supplied as `core` against an HONEST agent identity pair (candidate = real = agent-0's own
   # projection, no reconstruction at all) — candidateDigest == realDigest trivially, but heteroCore's
   # sharedKeys never appear in the agent projection, so the supplied core never PARTICIPATED in
@@ -172,7 +172,7 @@ in
 
     # ALIEN-CORE TEETH: a core from a DIFFERENT class/projection, over an honest digest-equal
     # candidate/real pair ⇒ gate FALSE (the supplied core never participated) even though the digests
-    # agree (den-hoag-m1vc — this is the case the digest-only comparison missed).
+    # agree (this is the case the digest-only comparison missed).
     test-gate-alien-core-fails = {
       expr = alienCoreGate.gate;
       expected = false;

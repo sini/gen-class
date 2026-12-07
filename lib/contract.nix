@@ -53,7 +53,7 @@ let
   # gen-class/class type guard (mkCoreRecord's class validation; internal — kept off the public API).
   isClass = x: isAttrs x && (x._type or null) == "gen-class/class";
 
-  # OPTIONS FIRST, then `key` and `members` (den-hoag-7gp66 P2, rules 2 and 4): `mkClass { archetype?; }
+  # OPTIONS FIRST, then `key` and `members`: `mkClass { archetype?; }
   # key members`. The one optional field leaves for a closed options set, a `prelude.door` refused by
   # name and catchably at `mkClass opts`'s own WHNF. `key` labels the class and comes first; the
   # members are the subject the class is built over, last.
@@ -84,7 +84,7 @@ let
         archetype = if archetype == null then head (sort lessThan members) else archetype;
       };
 
-  # ONE KEYED RECORD, OPEN (den-hoag-7gp66 P2, rule 5 and the keyed-record ruling): `values` is the
+  # ONE KEYED RECORD, OPEN (the keyed-record ruling): `values` is the
   # subject, but `class`, `projection` and `sharedKeys` are three configuration operands with no
   # natural order, so the four stay one record whose fields are named at the call site. The record is
   # a `prelude.door`: a missing field is refused by name and catchably at the application, and an
