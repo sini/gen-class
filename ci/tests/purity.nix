@@ -135,11 +135,11 @@ let
   #
   # The live counterpart to `forbidden`: the raw substrate this library reaches for where a tether
   # would reach for nixpkgs lib. The ecosystem's usual choice here — `prelude`, gen-class's one
-  # library dependency — was MEASURED AND REJECTED: it occurs in all seven sources, so a list over it
+  # library dependency — was MEASURED AND REJECTED: it occurs in all eight sources, so a list over it
   # would be the manifest again under a second name, restating membership and asserting nothing new
   # about content. `builtins` is the other half of what a nixpkgs-free library may name, and exactly
   # one source is outside it, BY CONSTRUCTION: `lib/default.nix` is the public-API re-export, whose
-  # whole body is four `import`s and `contract // partition // apply // gate`. That exclusion is what
+  # whole body is five `import`s and `contract // partition // apply // gate`. That exclusion is what
   # gives the assertion its teeth — the expected list is a PROPER SUBSET of the manifest, so a read
   # returning one fixed text for every file lands outside it either way: without the token the list
   # collapses toward empty, with it the list swells to every source.
@@ -192,6 +192,7 @@ in
       "lib/default.nix"
       "lib/gate.nix"
       "lib/partition.nix"
+      "lib/serialisable.nix"
       "flake.nix"
       "default.nix"
     ];
@@ -215,6 +216,7 @@ in
       "lib/contract.nix"
       "lib/gate.nix"
       "lib/partition.nix"
+      "lib/serialisable.nix"
       "default.nix"
     ];
   };

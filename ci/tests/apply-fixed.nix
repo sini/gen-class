@@ -187,10 +187,6 @@ in
       expr = wrongGate.gate;
       expected = false;
     };
-    test-wrong-core-digests-differ = {
-      expr = wrongGate.candidateDigest == wrongGate.realDigest;
-      expected = false;
-    };
   };
 
   # ══ fixed-guard — tier-1 lib (merge = null) throws a clear gen-class error ══

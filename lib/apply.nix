@@ -18,15 +18,13 @@
   prelude,
   contract,
   merge, # tier-2 gen-merge kernel; null ⇒ tier-1 only (applyCoreFixed unavailable, throws clearly).
+  serialisable, # lib/serialisable.nix: whether `toJSON v` returns rather than aborts.
 }:
 let
   inherit (prelude)
     all
     attrNames
-    attrValues
     filter
-    isAttrs
-    isList
     listToAttrs
     map
     mapAttrs
@@ -56,21 +54,6 @@ let
   # A dotted projection "systemd.units" -> [ "systemd" "units" ] via builtins.split (NO nixpkgs
   # splitString); the string fragments survive the filter, the empty match-group lists are dropped.
   splitOnDots = s: filter isString (split "\\." s);
-
-  # Whether `toJSON v` returns rather than aborts: a function anywhere toJSON walks is an evaluator
-  # error that escapes `tryEval`. Mirrors toJSON's own walk — `__toString` first, then `outPath` —
-  # so its function test is the BUILTIN one: a functor is an attrset to `toJSON`, and one carrying
-  # `__toString` serialises (gen-prelude's `isFunction` is nixpkgs' functor-aware reader).
-  serialisable =
-    v:
-    if builtins.isFunction v then
-      false
-    else if isAttrs v then
-      v ? __toString || (if v ? outPath then serialisable v.outPath else all serialisable (attrValues v))
-    else if isList v then
-      all serialisable v
-    else
-      true;
 
   # oracle verb { class; projections; } -> { archProj; agrees : key -> bool; } — THE ORACLE, shared by
   # mkCore (keeps the archetype keys `agrees` holds for) and invariantUnder (reports those it fails

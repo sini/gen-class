@@ -156,7 +156,7 @@ invariantUnder { class = hostClass; projection = "system.path"; projections = ho
 
 ```nix
 g = gateCore core { candidate = cortexReconstructed; real = cortexUnits; };   # the core, then the compared pair
-# ⇒ { gate = true; candidateDigest; realDigest; coreCount = length core.sharedKeys; }
+# ⇒ { gate = true; coreCount = length core.sharedKeys; }
 # ci drivers hard-fail on `gate == false`; there is NO gate-free reuse path in this API (spec §2.4).
 
 compareCounters { band = 0.001; } {  # the pure half of the two-tier STOP-on-diff policy; the mode

@@ -1,7 +1,9 @@
 # Gate suite (plan Task 5): the hard-fail byte gate + the pure half of the two-tier STOP-on-diff
 # counter policy (spec §2.4). Two verb groups:
 #   gate-core     — gateCore: passes on THE reconstruction identity (both corpus shapes, every
-#                   member); TEETH — a corrupted core value ⇒ gate false + digests differ; coreCount.
+#                   member); TEETH — a corrupted core value ⇒ gate false; coreCount; the record's
+#                   names; the coercion seam (today's relation, pinned); a lambda operand refused
+#                   catchably (its message is on ci/tests-error.nix).
 #   compare-*     — compareCounters: exact catches ±1; band swallows the −8-on-20M build drift but
 #                   FAILS a real 2× regression; mixed per-counter verdicts ⇒ overall fail.
 # nix-unit compares expr == expected. `nixpkgsLib` unused here; `lib` only for `length`.
@@ -14,6 +16,7 @@ let
   inherit (genClass)
     mkClass
     mkCore
+    mkCoreRecord
     applyCoreMerge
     gateCore
     compareCounters
@@ -33,7 +36,7 @@ let
   };
 
   # THE reconstruction identity, gated: candidate = applyCoreMerge (core, member); real = member. The
-  # oracle rebuilds the member byte-identically ⇒ digests match ⇒ gate true. Run over every member.
+  # oracle rebuilds the member byte-identically ⇒ images match ⇒ gate true. Run over every member.
   gateMember =
     core: projections: m:
     gateCore core {
@@ -42,7 +45,7 @@ let
     };
 
   # TEETH: a corrupted core (one shared value tampered) reconstructs a member that DIFFERS from the
-  # real one ⇒ gate false, digests differ. `agentCore` shares opt00 = "shared-opt00"; poison it.
+  # real one ⇒ gate false. `agentCore` shares opt00 = "shared-opt00"; poison it.
   corruptedAgentCore = agentCore // {
     values = agentCore.values // {
       opt00 = "CORRUPTED";
@@ -55,7 +58,7 @@ let
 
   # ALIEN-CORE TEETH: heteroCore (projection "host.opts", 19 h00..h18 keys/values)
   # supplied as `core` against an HONEST agent identity pair (candidate = real = agent-0's own
-  # projection, no reconstruction at all) — candidateDigest == realDigest trivially, but heteroCore's
+  # projection, no reconstruction at all) — candidate's image equals real's trivially, but heteroCore's
   # sharedKeys never appear in the agent projection, so the supplied core never PARTICIPATED in
   # producing candidate. Pre-fix this still gated true (digest-only); post-fix it must gate false.
   alienCoreGate = gateCore heteroCore {
@@ -64,11 +67,36 @@ let
   };
   # GREEN TWIN: the HONEST agentCore over the same direct-identity shape (no applyCoreMerge either) —
   # agent-0's own copy of the shared keys already equals agentCore.values by construction (the oracle's
-  # byte-identical intersection), so the correct core participates and the digest matches ⇒ gate true.
+  # byte-identical intersection), so the correct core participates and the images match ⇒ gate true.
   honestCoreGate = gateCore agentCore {
     candidate = corpus.agents.projections."agent-0";
     real = corpus.agents.projections."agent-0";
   };
+
+  # THE COERCION SEAM (den-hoag-47cn spec gate F2). The gate's relation is the toJSON image, which
+  # renders a coercible set as its string: `{ outPath = "X"; }` and `"X"` have one image. These two
+  # pairs PIN TODAY'S RELATION until den-hoag-4ihe7 rules which relation a substitution licence
+  # decides by; under Nix `==` both gate false. `seamImage` meets the seam on the candidate-vs-real
+  # half, `seamParticipates` on the core-vs-candidate half (coreParticipates).
+  seamCore = mkCoreRecord {
+    class = agentClass;
+    projection = "p";
+    sharedKeys = [ "k" ];
+    values.k.outPath = "X";
+  };
+  seamImage = gateCore seamCore {
+    candidate.k.outPath = "X";
+    real.k = "X";
+  };
+  seamParticipates = gateCore seamCore {
+    candidate.k = "X";
+    real.k = "X";
+  };
+
+  # A function anywhere in an operand: toJSON would abort beyond `tryEval`; the gate refuses it by
+  # name instead, on either operand and on the core-participation half (messages: ci/tests-error.nix).
+  agent0 = corpus.agents.projections."agent-0";
+  refusedGate = pair: !(builtins.tryEval (gateCore agentCore pair).gate).success;
 
   # ── compareCounters fixtures (the two-tier policy's pure half) ──
   # exact: identical ⇒ pass; off-by-one ⇒ fail (same-build determinism, no tolerance).
@@ -141,15 +169,15 @@ in
       ) corpus.hetero.members;
       expected = true;
     };
-    # digests are EQUAL on the identity (the byte gate's basis, not just the derived bool).
-    test-gate-identity-digests-equal =
-      let
-        g = gateMember agentCore corpus.agents.projections "agent-3";
-      in
-      {
-        expr = g.candidateDigest == g.realDigest;
-        expected = true;
-      };
+    # The record publishes the decision and the evidence count, and no digest: a comparison mints
+    # nothing (ADR-0034).
+    test-gate-record-names = {
+      expr = builtins.attrNames (gateMember agentCore corpus.agents.projections "agent-3");
+      expected = [
+        "coreCount"
+        "gate"
+      ];
+    };
     # coreCount = length core.sharedKeys (evidence: the 40-key agent core, 19-key hetero core).
     test-gate-coreCount-agents = {
       expr = (gateMember agentCore corpus.agents.projections "agent-0").coreCount;
@@ -160,32 +188,64 @@ in
       expected = 19;
     };
 
-    # TEETH: a corrupted core value ⇒ gate FALSE and the two digests DIFFER (not vacuously equal).
+    # TEETH: a corrupted core value ⇒ gate FALSE.
     test-gate-teeth-corrupt-fails = {
       expr = teethGate.gate;
       expected = false;
     };
-    test-gate-teeth-digests-differ = {
-      expr = teethGate.candidateDigest != teethGate.realDigest;
-      expected = true;
-    };
 
-    # ALIEN-CORE TEETH: a core from a DIFFERENT class/projection, over an honest digest-equal
-    # candidate/real pair ⇒ gate FALSE (the supplied core never participated) even though the digests
-    # agree (this is the case the digest-only comparison missed).
+    # ALIEN-CORE TEETH: a core from a DIFFERENT class/projection, over an honest image-equal
+    # candidate/real pair (one value, handed twice) ⇒ gate FALSE: the supplied core never participated
+    # (this is the case the image-only comparison missed).
     test-gate-alien-core-fails = {
       expr = alienCoreGate.gate;
       expected = false;
-    };
-    test-gate-alien-core-digests-still-equal = {
-      expr = alienCoreGate.candidateDigest == alienCoreGate.realDigest;
-      expected = true;
     };
     # GREEN TWIN: the honest core over the same direct-identity shape still gates true — the fix does
     # not demand reconstruction via applyCoreMerge, only that the supplied core's values actually match
     # what's in candidate at its own claimed keys.
     test-gate-honest-core-direct-identity-passes = {
       expr = honestCoreGate.gate;
+      expected = true;
+    };
+
+    # THE COERCION SEAM, today's relation pinned (see `seamCore`): both halves decide by the toJSON
+    # image, so the coercible set and its string gate TRUE. The Nix `==` mutant turns each one false.
+    test-gate-coercion-seam-candidate-vs-real = {
+      expr = seamImage.gate;
+      expected = true;
+    };
+    test-gate-coercion-seam-core-participates = {
+      expr = seamParticipates.gate;
+      expected = true;
+    };
+
+    # A lambda in either operand, or at a shared key, is refused catchably rather than aborting.
+    test-gate-lambda-candidate-refused-catchably = {
+      expr = refusedGate {
+        candidate = agent0 // {
+          spool = _: "linen";
+        };
+        real = agent0;
+      };
+      expected = true;
+    };
+    test-gate-lambda-real-refused-catchably = {
+      expr = refusedGate {
+        candidate = agent0;
+        real = agent0 // {
+          spool = [ (_: "linen") ];
+        };
+      };
+      expected = true;
+    };
+    test-gate-lambda-shared-key-refused-catchably = {
+      expr = refusedGate {
+        candidate = agent0 // {
+          opt00 = _: "shared-opt00";
+        };
+        real = agent0;
+      };
       expected = true;
     };
   };

@@ -3,9 +3,14 @@
 #
 # THEORY. Gate-B / WHNF spine bound: a class-share claim is only ever authorised by BYTE equality
 # between the core-applied CANDIDATE and the REAL member — never by the partition key (keys narrow,
-# the gate decides, partition.nix). The gate is a sha256 over canonical toJSON; the CANONICALITY
-# CONTRACT is mkCoreRecord's verbatim (builtins.toJSON emits attrset keys sorted ⇒ the digest is
-# insertion-order-independent and equal iff the values are byte-equal). This API exposes NO gate-free
+# the gate decides, partition.nix). The gate compares the two canonical toJSON images directly and
+# mints nothing (ADR-0034: a comparison mints nothing): builtins.toJSON emits attrset keys sorted, so
+# the comparison is insertion-order-independent. Every toJSON over a caller value is guarded by
+# `serialisable`, so a function-bearing operand is refused by name, catchably, instead of aborting
+# the evaluator beyond `tryEval`. THE RELATION IS THE toJSON IMAGE: it conflates a coercible set with
+# its string (`{ outPath = "X"; }` and `"X"` decide equal). ci/tests/gate.nix's coercion-seam cells
+# pin that relation until den-hoag-4ihe7 rules which relation a substitution licence decides by.
+# This API exposes NO gate-free
 # reuse path (spec §2.4): there is no Merkle-id shortcut and no `...OrThrow` variant — `gateCore` always
 # returns the decision as a RECORD, and the consumer / ci driver hard-fails on `gate == false`.
 #
@@ -23,7 +28,7 @@
 #
 # NAMING FENCE (spec §0): the public surface never uses `inject`; verbs are `gateCore` /
 # `compareCounters`. The API stays FLAT (ci/tests/fence.nix walks top-level names).
-{ prelude }:
+{ prelude, serialisable }:
 let
   inherit (prelude)
     all
@@ -33,30 +38,38 @@ let
     map
     ;
   inherit (builtins)
-    hashString
     toJSON
     ;
 
   isCore = x: isAttrs x && (x._type or null) == "gen-class/core";
 
-  # Canonical byte digest — sha256 of sorted-key toJSON (mkCoreRecord's canonicality contract).
-  digestOf = v: hashString "sha256" (toJSON v);
+  # The canonical byte image of a caller value, refused by name where toJSON would abort.
+  json =
+    what: v:
+    if serialisable v then
+      toJSON v
+    else
+      throw "gen-class: gateCore: ${what} must be toJSON-serialisable (it holds a function)";
 
   # coreParticipates : Core -> attrs -> bool — every key `core` CLAIMS to share via sharedKeys is
   # actually present in `candidate` carrying core's own value (toJSON-compared, the project's
   # structural-equality convention — mkCore's own `toJSON archProj.${k} == toJSON projections.${m}.${k}`).
   # This is what makes the SUPPLIED core participate in the decision: an ALIEN core (wrong projection,
-  # wrong values) fails here even when candidateDigest happens to equal realDigest for reasons that
-  # have nothing to do with this core (the digest-only gate authorised candidate≡real
+  # wrong values) fails here even when candidate's image happens to equal real's for reasons that
+  # have nothing to do with this core (the image-only gate authorised candidate≡real
   # regardless of the supplied core, weaker than the README's core-applied-candidate reading).
   coreParticipates =
     core: candidate:
-    all (k: (candidate ? ${k}) && toJSON candidate.${k} == toJSON core.values.${k}) core.sharedKeys;
+    all (
+      k:
+      (candidate ? ${k})
+      && json "candidate.${k}" candidate.${k} == json "core.values.${k}" core.values.${k}
+    ) core.sharedKeys;
 
-  # gateCore core { candidate; real; } -> { gate; candidateDigest; realDigest; coreCount; }. The
+  # gateCore core { candidate; real; } -> { gate; coreCount; }. The
   # hard-fail byte gate: `gate` is true iff (a) `candidate` actually carries the SUPPLIED core's values
   # at every key core claims to share (coreParticipates — the core-applied half) AND (b) the
-  # core-applied CANDIDATE is byte-identical to the REAL member (the digest half). coreCount =
+  # core-applied CANDIDATE is byte-identical to the REAL member (the image half). coreCount =
   # length core.sharedKeys — evidence of how many keys the core CLAIMED to share (informational; the
   # gate, not the count, is authority). RECORD ONLY, never throws on the outcome.
   # `core` FIRST, THEN ONE RECORD: the core is the
@@ -80,13 +93,8 @@ let
       if !isCore core then
         throw "gen-class: gateCore: core must be a gen-class/core record"
       else
-        let
-          candidateDigest = digestOf candidate;
-          realDigest = digestOf real;
-        in
         {
-          gate = coreParticipates core candidate && candidateDigest == realDigest;
-          inherit candidateDigest realDigest;
+          gate = coreParticipates core candidate && json "candidate" candidate == json "real" real;
           coreCount = length core.sharedKeys;
         }
     );

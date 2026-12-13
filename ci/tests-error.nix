@@ -345,4 +345,41 @@ in
       expectedError = thrown (refusals.unknownOption "gen-class.applyCoreFixed" [ "engineArgs" ] "core");
     };
   };
+
+  # ── gate-refusals ──
+  # `gateCore` decides by the toJSON image, and toJSON aborts beyond `tryEval` on a function. Every
+  # toJSON the gate takes over a caller value is guarded, so a function-bearing operand is refused by
+  # name, naming the operand (or the shared key on the core-participation half).
+  flake.testsError.gate-refusals = {
+    test-gateCore-refuses-function-in-candidate = {
+      expr =
+        forced
+          (gateCore core1 {
+            candidate = {
+              a = 1;
+              f.g = [ (x: x) ];
+            };
+            real.a = 1;
+          }).gate;
+      expectedError = thrown "gen-class: gateCore: candidate must be toJSON-serialisable (it holds a function)";
+    };
+    test-gateCore-refuses-function-in-real = {
+      expr =
+        forced
+          (gateCore core1 {
+            candidate.a = 1;
+            real.a = x: x;
+          }).gate;
+      expectedError = thrown "gen-class: gateCore: real must be toJSON-serialisable (it holds a function)";
+    };
+    test-gateCore-refuses-function-at-a-shared-key = {
+      expr =
+        forced
+          (gateCore core1 {
+            candidate.a = [ (x: x) ];
+            real.a = 1;
+          }).gate;
+      expectedError = thrown "gen-class: gateCore: candidate.a must be toJSON-serialisable (it holds a function)";
+    };
+  };
 }

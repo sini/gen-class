@@ -8,7 +8,15 @@
 let
   contract = import ./contract.nix { inherit prelude; };
   partition = import ./partition.nix { inherit prelude contract; };
-  apply = import ./apply.nix { inherit prelude contract merge; };
-  gate = import ./gate.nix { inherit prelude; };
+  serialisable = import ./serialisable.nix { inherit prelude; };
+  apply = import ./apply.nix {
+    inherit
+      prelude
+      contract
+      merge
+      serialisable
+      ;
+  };
+  gate = import ./gate.nix { inherit prelude serialisable; };
 in
 contract // partition // apply // gate

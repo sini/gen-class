@@ -14,9 +14,9 @@
 #             unique); values : attrs (attrNames == sharedKeys); digest : str; }
 #     digest = hashString "sha256" (toJSON values). CANONICALITY CONTRACT: builtins.toJSON emits
 #     attrset keys in sorted order, so the digest is insertion-order-independent and stable across
-#     evaluations for equal values — the byte gate (gate.nix) and the tier-2 core marker both key on
-#     it. values MUST be toJSON-serialisable by construction (the apply oracle keeps only
-#     byte-comparable keys, §2.3).
+#     evaluations for equal values — the tier-2 core marker carries it (gen-merge `mkCoreValue`); the
+#     byte gate (gate.nix) compares the same toJSON images unhashed. values MUST be
+#     toJSON-serialisable by construction (the apply oracle keeps only byte-comparable keys, §2.3).
 #   Axis  = attrs — per-member delta record, consumer-shaped, NO constructor.
 #     DISJOINTNESS DISCIPLINE (enforced by applyCore*, NOT by this schema): at apply time an axis's
 #     keys ∩ core.sharedKeys = ∅. The contract states it; apply.nix (Task 4) is where it bites.
