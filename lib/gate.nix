@@ -18,8 +18,8 @@
 # failures — is lifted ci-side from the 7b driver). Documented BY REFERENCE, thresholds caller-
 # supplied (hola ci/bench/MEASUREMENT.md §"Counter determinism"):
 #   - EXACT (same-build): the deterministic counter set (nrPrimOpCalls / nrFunctionCalls /
-#     nrOpUpdateValuesCopied + both digests) is bit-reproducible for the SAME evaluator BUILD, so an
-#     equality gate is same-build-only.
+#     nrOpUpdateValuesCopied + Core.digest; gateCore dropped its two digests) is bit-reproducible
+#     for the SAME evaluator BUILD, so an equality gate is same-build-only.
 #   - BAND (cross-build): a version STRING does not identify a build — Determinate vs CppNix both print
 #     nix 2.34.7 yet differ by −8 on nrPrimOpCalls (~4e-7 relative). A relative band (±0.1% default)
 #     swallows that build noise but not a real O(k²) blowup.
