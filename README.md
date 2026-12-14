@@ -6,8 +6,9 @@ Pure-Nix, `nixpkgs.lib`-free **class-share** mechanism for the pure-gen module s
 nodes that a partition key groups into classes, gen-class computes each class's byte-identical shared
 **core** (the projection subtree every member agrees on, key-by-key), applies that core back onto a
 member so it pays only its per-member delta, and **byte-gates** every reuse claim — a class-share is
-authorised only by sha256 equality between the core-applied candidate and the real member, never by
-the partition key.
+authorised only when `gateCore` checks that the candidate carries the supplied core's value at every
+shared key and that the candidate and real member have identical canonical `toJSON` images
+(unhashed), never by the partition key.
 
 It is the productization of the A1 fleet campaign's realization-plane arm (hola Task 7b): the oracle,
 the injector, and the STOP-on-diff gate lifted from that driver and generalized to N members. Two
@@ -65,8 +66,10 @@ dep (gen-prelude, the pure utility base); `merge` is [gen-merge](https://github.
 
 `mkCore` is the oracle: `sharedKeys` = the keys **present in every member** whose values are
 `toJSON`-equal to the archetype's (presence-guarded — a member missing an archetype key drops that key
-from the core). The gate, not the key, is authority: a projection is shared only when `gateCore`'s
-sha256 over canonical `toJSON` matches.
+from the core). The gate, not the key, is authority: a projection is shared only when `gateCore`
+confirms that the candidate carries the supplied core's value at every shared key and that the
+candidate and real member have identical canonical `toJSON` images (unhashed; `core.digest` is a
+separate sha256 over `core.values`).
 
 ## Share class, not delivery class
 

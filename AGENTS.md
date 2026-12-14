@@ -4,7 +4,7 @@
 
 ## Scope
 
-Class-share mechanism: groups nodes into classes by a caller-supplied key (`mkClasses`), computes each class's byte-identical shared **core** over a named projection (`mkCore`), applies that core back onto a member (`applyCoreMerge` / `applyCoreExtend` / tier-2 `applyCoreFixed`), and authorises every reuse claim by comparing canonical `toJSON` images directly, unhashed, after verifying the supplied core's shared keys in the candidate (`gateCore`).
+Class-share mechanism: groups nodes into classes by a caller-supplied key (`mkClasses`), computes each class's byte-identical shared **core** over a named projection (`mkCore`), applies that core back onto a member (`applyCoreMerge` / `applyCoreExtend` / tier-2 `applyCoreFixed`), and authorises every reuse claim by comparing canonical `toJSON` images directly, unhashed, after checking that the candidate carries the supplied core's value at every shared key (`gateCore`).
 
 ## Not this library's job
 
