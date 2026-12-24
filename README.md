@@ -33,7 +33,7 @@ gen-merge  ─(injected)─┘  (the tier-2 fixed-input kernel — a VALUE into 
 gen-class is a Class-B lib (deps injected per the gen convention): `prelude` is the sole required
 dep (gen-prelude, the pure utility base); `merge` is [gen-merge](https://github.com/sini/gen-merge)'s
 `lib`, injected by the consumer (the hub's `gen.lib.roster.class` passes it) only to enable tier 2. It borrows
-[gen-resolve](https://github.com/sini/gen-resolve)'s `classKey` semantics as a **discipline** (the
+gen-resolve's `classKey` semantics as a **discipline** (the
 `keyOf` contract below), not as a dependency.
 
 ## Gen Ecosystem
@@ -53,7 +53,6 @@ dep (gen-prelude, the pure utility base); `merge` is [gen-merge](https://github.
 | [gen-dispatch](https://github.com/sini/gen-dispatch) | Relational rule dispatch STEP (stratified phases, conflict resolution)                                                   |
 | [gen-class](https://github.com/sini/gen-class)       | **This lib** — class-share mechanism (partition / contract / apply / gate), byte-gated, tier-2 fixed-input via gen-merge |
 | [gen-memo](https://github.com/sini/gen-memo)         | The incremental plane — decides reuse, never evaluates (change propagation, AFFECTED set)                                |
-| [gen-vars](https://github.com/sini/gen-vars)         | Pure-Nix vars/secrets (den-agnostic)                                                                                     |
 
 ## The four verb groups
 
@@ -233,7 +232,7 @@ skip case and the fall-through case are byte-gated in `ci/tests/apply-fixed.nix`
 ## Compat / purity
 
 - **Class-B value injection.** `prelude` and `merge` enter as injected VALUES, exactly as gen-merge
-  takes `types` — the same value-injection philosophy as [gen-flake](https://github.com/sini/gen-flake).
+  takes `types`.
   `merge` is optional (defaults `null`): the whole tier-1 surface works without it, and `applyCoreFixed`
   throws a clear gen-class error naming the missing injection.
 - **Purity fence.** `lib/` is `nixpkgs.lib`-free — the forced-override record `applyCoreExtend` hands
