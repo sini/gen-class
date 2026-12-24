@@ -89,11 +89,11 @@ differently from three execution planes. All figures are from the A1 fleet campa
 (`den-architecture/gen-specs/2026-07-05-a1-fleet-measurement-report.md`, hola `d643a8d`, the real
 three-host fleet bitstream/blade/cortex), each a permanent byte-gated regression:
 
-| plane                                    | what it measures                                                             | the A1 number (with its scope)                                                                                                                    | reading                                                                                                              |
-| ---------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| **deploy-time incremental** (cross-eval) | recompute a localized change would repeat host-by-host across separate evals | a single-host edit **skips 66.7%** of fleet composition, byte-sound (Arm R, gate floor ≥ 0.60)                                                    | large win — where [gen-memo](https://github.com/sini/gen-memo)'s incremental reuse lands; NOT a from-scratch speedup |
-| **in-eval declaration** (shared-process) | is the shared option-declaration tree free to share within one eval?         | blade+cortex from one `out` ≈ **1.066×** a single host, not 2× (Arm C keystone)                                                                   | already free — native Nix thunk memoization shares it; nothing for a framework to add                                |
-| **in-eval realization** (shared-process) | is host-specific realization free to share within one eval?                  | a **212-unit (76.3%)** byte-identical `systemd.units` core injects byte-identically; config-merge saves **~1.6%/member** (Task 7b, floor ≥ 0.008) | partially shareable, must be engineered — the den-hoag target                                                        |
+| plane                                                 | what it measures                                                                                                  | the A1 number (with its scope)                                                                                                                    | reading                                                                                                                                             |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **incremental across a change** (cross-host, in-eval) | the host-by-host recompute a localized edit would otherwise repeat, with the prior store and the edit in one eval | a single-host edit **skips 66.7%** of fleet composition, byte-sound (Arm R, gate floor ≥ 0.60)                                                    | large win — reuse across a change within one evaluation, the kind [gen-memo](https://github.com/sini/gen-memo) provides; NOT a from-scratch speedup |
+| **in-eval declaration** (shared-process)              | is the shared option-declaration tree free to share within one eval?                                              | blade+cortex from one `out` ≈ **1.066×** a single host, not 2× (Arm C keystone)                                                                   | already free — native Nix thunk memoization shares it; nothing for a framework to add                                                               |
+| **in-eval realization** (shared-process)              | is host-specific realization free to share within one eval?                                                       | a **212-unit (76.3%)** byte-identical `systemd.units` core injects byte-identically; config-merge saves **~1.6%/member** (Task 7b, floor ≥ 0.008) | partially shareable, must be engineered — the den-hoag target                                                                                       |
 
 Realization is small because a member's `systemd.units` *value* realization is ~2% of its eval; the
 host-specific config-resolution **spine** (~98%) dominates, and config-merge (`applyCoreMerge`) cannot
@@ -212,11 +212,15 @@ skip case and the fall-through case are byte-gated in `ci/tests/apply-fixed.nix`
 
 ## Scope fences
 
-- **Intra-process only.** Every plane here is *within one eval*. Cross-invocation / cross-eval caching
-  (Plane 2b) is out of scope — the deploy-time 66.7% number is recorded in the hub's `BENCHMARKS.md`,
-  whose row is labelled *(Arm R, gen-rebuild)* because that is the library it was measured against, at its
-  own pin. The MECHANISM has since moved to [gen-memo](https://github.com/sini/gen-memo), which inherited
-  it when gen-rebuild retired as a library. Either way, not here.
+- **Intra-process only.** Every plane here is *within one eval*. Reuse across separate Nix invocations
+  (Plane 2b) is not here, and it is not gen-memo's either: it is an open design question that no
+  library holds, neither implemented nor promised. The 66.7% number is cross-host reuse across a change
+  inside one evaluation: hola `d643a8d`'s `rebuild-dedup` arm (`ci/bench/arms.json`) builds the fleet
+  store and propagates the edit in a single evaluation (`ci/bench/MEASUREMENT.md`, Arm R). It is
+  recorded in the hub's `BENCHMARKS.md`, whose row is labelled *(Arm R, gen-rebuild)* because that is
+  the library it was measured against, at its own pin. That within-evaluation mechanism has since moved
+  to [gen-memo](https://github.com/sini/gen-memo), which inherited it when gen-rebuild retired as a
+  library. Either way, not here.
 - **Projection-only for the merge path.** `applyCoreMerge` / `applyCoreFixed` return the projection
   **subtree**, not a deployable toplevel. Recovering a full toplevel *from* the spine-skipped path is
   **tier 3 (den-hoag)** — a distinct capability at the engine and den-hoag tiers. `applyCoreExtend` is the only
