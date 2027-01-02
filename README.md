@@ -147,11 +147,11 @@ artifact' = applyCoreExtend core cortexArtifact.extendModules;
 # force-wraps core.values per key under core.projection via the caller-supplied extend
 ```
 
-**apply (invariance probe)** — guard a leaf you might naively assume shared (the `system.path` lesson):
+**apply (invariance probe)** — check whether all of the **archetype's** keys under a leaf match byte-identically across members (extra keys present only on non-archetype members are not scanned; `gateCore` remains the authority for full-leaf reuse):
 
 ```nix
 invariantUnder { class = hostClass; projection = "system.path"; projections = hostProjections; }
-# ⇒ { invariant = false; divergingKeys = [ … ]; }  — a leaf that is host-specific, not shareable
+# ⇒ { invariant = false; divergingKeys = [ … ]; }  — archetype keys that diverge across members
 ```
 
 **gate** — authorise the reuse (hard-fail on any byte divergence):
