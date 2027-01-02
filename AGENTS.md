@@ -90,18 +90,18 @@ The surface is FLAT — `contract // partition // apply // gate` (`lib/default.n
 
 ## Entry points by task
 
-| Task                                                    | Reach for                                                                                  |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Group nodes into classes                                | `mkClasses keyOf nodes` — `keyOf` must return a string                                     |
-| Build a class by hand (fixtures, explicit archetype)    | `mkClass`                                                                                  |
-| Compute what a class actually shares                    | `mkCore` — presence-guarded byte-identical intersection over the archetype's keys          |
-| Reconstruct a member from a core (subtree only)         | `applyCoreMerge`                                                                           |
-| Reconstruct a member as a deployable nixpkgs toplevel   | `applyCoreExtend` — pays the full per-member re-eval                                       |
-| Reconstruct a member skipping the gen-merge spine       | `applyCoreFixed` — tier 2, requires the injected `merge`                                   |
-| Ask whether a leaf is shareable before committing to it | `invariantUnder` — returns `divergingKeys`                                                 |
-| Authorise a reuse claim                                 | `gateCore`; hard-fail on `gate == false` (no gate-free path exists in this API)            |
-| Gate an eval-counter regression                         | `compareCounters` — `"exact"` same-build, `{ band = 0.001; }` cross-build                  |
-| Build a Core from keys you already trust                | `mkCoreRecord` — validates sorted/unique `sharedKeys` and `attrNames values == sharedKeys` |
+| Task                                                           | Reach for                                                                                                  |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Group nodes into classes                                       | `mkClasses keyOf nodes` — `keyOf` must return a string                                                     |
+| Build a class by hand (fixtures, explicit archetype)           | `mkClass`                                                                                                  |
+| Compute what a class actually shares                           | `mkCore` — presence-guarded byte-identical intersection over the archetype's keys                          |
+| Reconstruct a member from a core (subtree only)                | `applyCoreMerge`                                                                                           |
+| Reconstruct a member as a deployable nixpkgs toplevel          | `applyCoreExtend` — pays the full per-member re-eval                                                       |
+| Reconstruct a member skipping the gen-merge spine              | `applyCoreFixed` — tier 2, requires the injected `merge`                                                   |
+| Check whether archetype keys under a leaf agree across members | `invariantUnder` — scans archetype keys only, returns `divergingKeys` (use `gateCore` for full-leaf reuse) |
+| Authorise a reuse claim                                        | `gateCore`; hard-fail on `gate == false` (no gate-free path exists in this API)                            |
+| Gate an eval-counter regression                                | `compareCounters` — `"exact"` same-build, `{ band = 0.001; }` cross-build                                  |
+| Build a Core from keys you already trust                       | `mkCoreRecord` — validates sorted/unique `sharedKeys` and `attrNames values == sharedKeys`                 |
 
 ## Measured traps
 
